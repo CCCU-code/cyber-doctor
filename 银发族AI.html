@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>银发族AI智能管家</title>
+    <style>
+        /*全局重置 - 适配银发族大字体、无多余边距*/
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* 主容器 - 还原截图圆角、浅米色背景 */
+        .app-container {
+            width: 100%;
+            max-width: 1400px;
+            min-height: 850px;
+            background-color: #fff9e6;
+            border-radius: 24px;
+            padding: 30px;
+            position: relative;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+        }
+
+        /* 顶部导航栏 */
+        .header-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        /* 左侧LOGO标题 */
+        .app-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #d9601e;
+        }
+
+        /* 导航按钮组 */
+        .nav-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+           padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            background-color: #ffffff;
+            color: #333333;
+        }
+
+        /* 导航按钮激活态 - 首页默认激活 */
+        .nav-btn.active {
+            background-color: #f27a24;
+            color: #ffffff;
+        }
+
+        .nav-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+         .nav-btn:active {
+            transform: scale(0.98);
+        }
+
+        .feedback-btn {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            padding: 10px 20px;
+            background-color: #555555;
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .feedback-btn:hover {
+            background-color: #333333;
+            transform: scale(1.05);
+        }
+
+        /* 语音唤醒按钮 */
+        .voice-wake-btn {
+            display: block;
+            margin: 0 auto 40px;
+            padding: 18px 40px;
+            background: linear-gradient(135deg, #f27a24, #e66a15);
+            color: #ffffff;
+            border: none;
+            border-radius: 16px;
+            font-size: 24px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .voice-wake-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* 内容区域 - 设备+健康卡片双栏布局 */
+        .content-wrapper {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        /* 通用卡片样式 */
+        .card {
+            background-color: #ffffff;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            flex: 1;
+            min-width: 500px;
+        }
+
+        .card-title {
+             font-size: 26px;
+            font-weight: 700;
+            color: #333333;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* 设备状态卡片内部布局 */
+        .device-list {
+            display: flex;
+            gap: 20px;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        .device-item {
+            flex: 1;
+            min-width: 160px;
+            padding: 30px 15px;
+            border-radius: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+        }
+
+        /* 设备开启状态 */
+        .device-item.on {
+            background-color: #e8f9e9;
+            border-color: #86d993;
+        }
+
+        /* 设备关闭状态 */
+        .device-item.off {
+            background-color: #f0f0f0;
+            border-color: #d0d0d0;
+        }
+
+        .device-item:hover {
+            transform: scale(1.03);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .device-item:active {
+            transform: scale(0.98);
+        }
+
+        .device-icon {
+            font-size: 36px;
+            margin-bottom: 15px;
+        }
+
+        .device-name {
+            font-size: 22px;
+            font-weight: 600;
+            color: #333333;
+            margin-bottom: 8px;
+        }
+
+        .device-status {
+            font-size: 20px;
+            font-weight: 500;
+        }
+
+        .device-item.on .device-status {
+            color: #2da44e;
+        }
+
+        .device-item.off .device-status {
+            color: #666666;
+        }
+
+        /* 健康数据卡片内部布局 */
+        .health-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .health-item {
+            background-color: #e6f2ff;
+            border-radius: 16px;
+            padding: 25px;
+            border: 2px solid #b3d9ff;
+        }
+
+        .health-icon {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .health-name {
+            font-size: 22px;
+            font-weight: 600;
+            color: #333333;
+            margin-bottom: 10px;
+        }
+
+        .health-value {
+            font-size: 30px;
+            font-weight: 700;
+            color: #165dff;
+            margin-bottom: 8px;
+        }
+
+        .health-tip {
+            font-size: 20px;
+            font-weight: 500;
+            color: #2da44e;
+        }
+
+        /* 底部紧急求助按钮 */
+        .emergency-btn {
+            display: block;
+            margin: 0 auto;
+            padding: 25px 80px;
+            background: linear-gradient(135deg, #e53935, #c62828);
+            color: #ffffff;
+            border: none;
+            border-radius: 16px;
+            font-size: 28px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.2s ease;
+        }
+
+        .emergency-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(229, 57, 53, 0.5);
+        }
+
+        .emergency-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* 弹窗样式 - 交互提示用 */
+        .modal {
+           position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+        }
+
+        .modal-content {
+            background-color: #ffffff;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .modal-title {
+            font-size: 28px;
+            margin-bottom: 20px;
+        }
+
+        .modal-text {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #333333;
+        }
+
+        .modal-text {
+            font-size: 22px;
+            margin-bottom: 30px;
+            color: #666666;
+        }
+
+        .modal-btn {
+            padding: 15px 40px;
+            border: none;
+            border-radius: 12px;
+            font-size: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 0 10px;
+            transition: all 0.2s ease;
+        }
+
+        .modal-btn.confirm {
+            background-color: #e53935;
+            color: #ffffff;
+        }
+
+        .modal-btn.cancel {
+            background-color: #f0f0f0;
+            color: #333333;
+        }
+
+        .modal-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* 响应式适配 - 手机/平板端 */
+        @media (max-width: 1200px) {
+            .content-wrapper {
+                flex-direction: column;
+            }
+            .card {
+                min-width: 100%;
+            }
+            .app-container {
+                padding: 20px;
+                min-height: auto;
+            }
+            .feedback-btn {
+                position: relative;
+                top: auto;
+                right: auto;
+                margin-left: auto;
+            }
+            .header-nav {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .device-list {
+                flex-direction: column;
+            }
+            .nav-group {
+                width: 100%;
+            }
+            .nav-btn {
+                flex: 1;
+                justify-content: center;
+                font-size: 16px;
+                padding: 10px 12px;
+            }
+            .app-title {
+                font-size: 26px;
+            }
+            .emergency-btn {
+                width: 100%;
+                justify-content: center;
+                padding: 20px;
+                font-size: 24px;
+            }
+        }
+
+        .confirm {
+            background: #e53935;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+<!-- 主应用容器 -->
+<div class="app-container">
+    <!-- 顶部导航 -->
+    <div class="header-nav">
+        <div class="app-title">银发族AI智能管家</div>
+        <div class="nav-group">
+            <button class="nav-btn active" data-page="home">
+                🏠 首页
+            </button>
+            <button class="nav-btn" data-page="device">
+                ⚙️ 设备控制
+            </button>
+            <button class="nav-btn" data-page="health">
+                📊 健康监测
+            </button>
+            <button class="nav-btn" data-page="emergency">
+                🚨 紧急求助
+            </button>
+            <button class="nav-btn" data-page="setting">
+                ⚙️ 设置
+            </button>
+        </div>
+    </div>
+
+    <!-- 核心按钮：点击唤醒管家小银 -->
+    <button class="voice-wake-btn" id="voiceWakeBtn">
+        🎤 点击唤醒管家小银
+    </button>
+
+<!--    &lt;!&ndash; 在页面底部/script标签中添加JS &ndash;&gt;-->
+<!--    <script>-->
+<!--        // 获取按钮元素-->
+<!--        const wakeBtn = document.getElementById('wakeBtn');-->
+<!--        // 添加点击事件-->
+<!--        wakeBtn.addEventListener('click', function() {-->
+<!--          // 跳转到index.html（路径根据实际文件位置调整）-->
+<!--          window.location.href = 'index.html';-->
+<!--        });-->
+<!--    </script>-->
+
+    <!-- 内容区域 -->
+    <div class="content-wrapper">
+        <!-- 设备状态卡片 -->
+        <div class="card">
+            <div class="card-title">🏆 设备状态</div>
+            <div class="device-list">
+                <div class="device-item on">
+                    <div class="device-icon">💡</div>
+                    <div class="device-name">客厅灯光</div>
+                    <div class="device-status">已开启</div>
+                </div>
+                <div class="device-item off">
+                    <div class="device-icon">🌬️</div>
+                    <div class="device-name">卧室空调</div>
+                    <div class="device-status">已关闭</div>
+                </div>
+                <div class="device-item on">
+                    <div class="device-icon">🚪</div>
+                    <div class="device-name">大门门锁</div>
+                    <div class="device-status">已开启</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 健康数据卡片 -->
+        <div class="card">
+            <div class="card-title">📈 健康数据</div>
+            <div class="health-list">
+                <div class="health-item">
+                    <div class="health-icon">❤️</div>
+                    <div class="health-name">心率</div>
+                    <div class="health-value">72 次/分</div>
+                </div>
+                <div class="health-item">
+                    <div class="health-icon">🩸</div>
+                    <div class="health-name">血压</div>
+                    <div class="health-value">125/80 mmHg</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部紧急求助按钮 -->
+    <button class="emergency-btn" id="emergencyBtn">
+        📞 紧急求助
+    </button>
+</div>
+
+<!-- 弹窗组件 -->
+<div class="modal" id="modal">
+    <div class="modal-content">
+        <div class="modal-title">提示</div>
+        <div class="modal-text" id="modalText">操作成功</div>
+        <div class="modal-text">正在唤醒管家...</div>
+        <button class="modal-btn cancel">知道了</button>
+        <div>
+            <button class="modal-btn cancel" id="modalCancel">取消</button>
+            <button class="modal-btn confirm" id="modalConfirm">确认</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const wakeBtn = document.getElementById('voiceWakeBtn');
+
+        // 点击 → 跳转到 AI 界面
+        wakeBtn.addEventListener('click', function () {
+            window.location.href = "index.html";
+        });
+    });
+</script>
+
+<script>
+    // ===================== 全局变量 - 预留AI对接入口 =====================
+    // 后续对接AI智能体，直接修改这里的配置即可
+    const AI_CONFIG = {
+        wakeKeyword: "你好管家", // 语音唤醒词
+        apiUrl: "", // 后续填入AI智能体接口地址
+        isAiConnected: false // AI连接状态
+    };
+
+    // ===================== 导航栏切换交互 =====================
+    const navBtns = document.querySelectorAll(".nav-btn");
+    navBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+            // 移除所有激活态
+            navBtns.forEach(b => b.classList.remove("active"));
+            // 给当前点击的按钮添加激活态
+            btn.classList.add("active");
+
+            // 预留页面切换逻辑 - 后续对接不同页面功能
+            const pageName = btn.dataset.page;
+            console.log("切换到页面：", pageName);
+
+            // 示例：切换页面时的提示，后续可替换为页面跳转/内容切换
+            showModal("页面切换", `已进入${btn.textContent.trim()}页面`, false);
+        });
+    });
+
+    // ===================== 设备开关点击交互 =====================
+    const deviceItems = document.querySelectorAll(".device-item");
+    deviceItems.forEach(item => {
+        item.addEventListener("click", () => {
+            const deviceName = item.querySelector(".device-name").textContent;
+            const statusEl = item.querySelector(".device-status");
+
+            // 切换开关状态
+            if (item.classList.contains("on")) {
+                item.classList.remove("on");
+                item.classList.add("off");
+                statusEl.textContent = "已关闭";
+                showModal("设备操作", `${deviceName}已关闭`, false);
+            } else {
+                item.classList.remove("off");
+                item.classList.add("on");
+                statusEl.textContent = "已开启";
+                showModal("设备操作", `${deviceName}已开启`, false);
+            }
+
+            // 预留：后续对接智能家居设备控制接口
+            console.log("设备操作：", deviceName, "状态：", item.classList.contains("on") ? "开启" : "关闭");
+        });
+    });
+
+    // ===================== 语音唤醒按钮交互 - 预留AI对接 =====================
+    const voiceWakeBtn = document.getElementById("voiceWakeBtn");
+    voiceWakeBtn.addEventListener("click", () => {
+        showModal(
+            "语音助手",
+            AI_CONFIG.isAiConnected ? "已唤醒语音助手，您可以说话了" : "语音助手未连接，后续将对接AI智能体",
+            false
+        );
+
+        // ===================== 后续对接AI语音识别核心逻辑 =====================
+        /*
+        1. 调用浏览器录音API，获取用户语音
+        2. 调用语音转文字接口，转换为文本指令
+        3. 把文本指令发送给AI智能体接口，获取回复
+        4. 调用文字转语音接口，播放AI回复
+        */
+        console.log("语音唤醒按钮点击，预留AI对接入口");
+    });
+
+    // ===================== 紧急求助按钮交互 =====================
+    const emergencyBtn = document.getElementById("emergencyBtn");
+    const modal = document.getElementById("modal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalText = document.getElementById("modalText");
+    const modalCancel = document.getElementById("modalCancel");
+    const modalConfirm = document.getElementById("modalConfirm");
+
+    emergencyBtn.addEventListener("click", () => {
+        showModal(
+            "紧急求助",
+            "确认发起紧急求助？将自动联系您的紧急联系人并拨打求助电话",
+            true
+        );
+    });
+
+    // 弹窗确认按钮逻辑
+    modalConfirm.addEventListener("click", () => {
+        modal.style.display = "none";
+        // 预留：后续对接紧急求助接口，比如拨打电话、发送短信给联系人
+        showModal("紧急求助", "已发起紧急求助，联系人将很快收到您的求助信息", false);
+        console.log("紧急求助已发起");
+    });
+
+    // 弹窗取消按钮逻辑
+    modalCancel.addEventListener("click", () => {
+        modal.style.display = "none";
+    });
+
+    // 点击弹窗空白处关闭
+    modal.addEventListener("click", (e) => {
+        if (e.target === modal) {
+            modal.style.display = "none";
+        }
+    });
+
+
+    // ===================== 通用弹窗工具函数 =====================
+    // isConfirm: 是否显示确认/取消双按钮，false只显示取消按钮（改为知道了）
+    function showModal(title, text, isConfirm) {
+        modalTitle.textContent = title;
+        modalText.textContent = text;
+        modal.style.display = "flex";
+
+        if (isConfirm) {
+            modalCancel.style.display = "inline-block";
+            modalConfirm.style.display = "inline-block";
+            modalCancel.textContent = "取消";
+        } else {
+            modalCancel.style.display = "inline-block";
+            modalConfirm.style.display = "none";
+            modalCancel.textContent = "知道了";
+        }
+    }
+
+    // ===================== 键盘回车快捷操作 =====================
+    document.addEventListener("keydown", (e) => {
+        // 按ESC关闭弹窗
+        if (e.key === "Escape") {
+            modal.style.display = "none";
+        }
+    });
+</script>
+</body>
+</html>
